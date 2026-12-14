@@ -188,6 +188,24 @@ textarea {
   box-shadow: 0 4px 12px rgba(255, 165, 0, 0.5) !important;
 }
 
+/*
+ * The hover lift (translateY) moves the hit area with the button: with the
+ * cursor on the bottom (or, through sub-pixel rounding, left) edge, the button
+ * leaves the cursor, loses :hover, drops back and flickers. While hovered, an
+ * invisible pseudo-element widens the hit area to cover the vacated strip.
+ */
+.btn-bg-theme,
+.btn-outline-theme {
+  position: relative;
+}
+
+.btn-bg-theme:hover::after,
+.btn-outline-theme:hover::after {
+  content: "";
+  position: absolute;
+  inset: -3px -3px -5px -3px;
+}
+
 .btn-outline-light:hover {
   background-color: #f8f9fa !important;
   color: #212529 !important;

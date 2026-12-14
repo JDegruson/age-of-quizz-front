@@ -117,12 +117,13 @@ const QuestionDetails: React.FC<QuestionDetailsProps> = ({
             </span>
           </div>
         )}
-        {question.modifiedAt && (
+        {question.editedAt && (
           <div>
             <span style={LABEL_STYLE}>Dernière modification:</span>
             <span style={VALUE_STYLE}>
               {" "}
-              {new Date(question.modifiedAt).toLocaleString("fr-FR")}
+              {new Date(question.editedAt).toLocaleString("fr-FR")}
+              {question.editedByUsername && ` par ${question.editedByUsername}`}
             </span>
           </div>
         )}

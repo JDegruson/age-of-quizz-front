@@ -129,4 +129,23 @@ export interface AdventLeaderboardEntry {
   answeredCount: number;
   jokersUsed: number;
   me: boolean;
+  /** « Maître de l'Avent AAAA » pour un 24/24, sinon null. */
+  title: string | null;
+}
+
+/** Joueur ayant réussi toutes les cases d'une année. */
+export interface AdventHallOfFameEntry {
+  year: number;
+  userId: number;
+  userProfileId: number | null;
+  username: string;
+  title: string;
+  /** Instant de sa dernière bonne réponse. */
+  completedAt: string | null;
+}
+
+/** Titre gagné par un profil. */
+export interface AdventTitle {
+  year: number;
+  title: string;
 }

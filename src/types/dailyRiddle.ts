@@ -34,6 +34,29 @@ export interface DailyRiddleStats {
   distribution: number[];
 }
 
+/**
+ * GET /daily-riddle/ranking : gagnants du jour, par indices utilisés puis par
+ * durée de résolution.
+ */
+export interface DailyRiddleRanking {
+  date: string;
+  number: number;
+  totalHints: number;
+  entries: DailyRiddleRankingEntry[];
+}
+
+export interface DailyRiddleRankingEntry {
+  /** Ex aequo (mêmes indices, même durée) = même rang. */
+  rank: number;
+  userProfileId: number;
+  pseudo: string;
+  avatar: string | null;
+  hintsUsed: number;
+  attempts: number;
+  /** De l'ouverture de l'énigme à la bonne réponse ; null si inconnue. */
+  durationSeconds: number | null;
+}
+
 export interface DailyRiddleEntry {
   id: number;
   name: string;

@@ -1,6 +1,7 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import type { AdventLeaderboardEntry } from "../../../types/advent";
+import AdventBadge from "./AdventBadge";
 import styles from "../AdventCalendar.module.css";
 
 const TOP = 10;
@@ -9,12 +10,15 @@ const MEDALS = ["🥇", "🥈", "🥉"];
 interface AdventLeaderboardProps {
   entries: AdventLeaderboardEntry[];
   totalDays: number;
+  /** Année de l'event, inscrite sur le badge des 24/24. */
+  year: number;
 }
 
 /** Top 10, plus la ligne du joueur connecté s'il est plus loin. */
 const AdventLeaderboard: React.FC<AdventLeaderboardProps> = ({
   entries,
   totalDays,
+  year,
 }) => {
   const top = entries.slice(0, TOP);
   const me = entries.find((e) => e.me);
@@ -43,6 +47,13 @@ const AdventLeaderboard: React.FC<AdventLeaderboardProps> = ({
                 {MEDALS[entry.rank - 1] ?? `${entry.rank}.`}
               </span>
               <span className={styles.boardName}>
+                {entry.title && (
+                  <AdventBadge
+                    year={year}
+                    size={18}
+                    className={styles.boardBadge}
+                  />
+                )}
                 {entry.userProfileId ? (
                   <Link to={`/profile/${entry.userProfileId}`}>
                     {entry.username}

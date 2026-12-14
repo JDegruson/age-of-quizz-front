@@ -93,8 +93,9 @@ export interface RoomSettings {
   numberOfQuestions: number;
   /** Seconds allowed per question. */
   questionDuration: number;
+  /** Questions from any of these themes. Absent / null / empty = no filter. */
+  themes?: string[] | null;
   /** Absent / null = no filter. */
-  theme?: string | null;
   civilisation?: string | null;
   building?: string | null;
   /** Username of the questions' author. */

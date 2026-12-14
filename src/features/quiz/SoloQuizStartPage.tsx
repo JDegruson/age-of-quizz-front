@@ -37,8 +37,9 @@ const THEME_ICONS: Record<string, string> = {
 interface SoloSettings {
   numberOfQuestions: number;
   unlimitedTime: boolean;
-  /** null = tous les thèmes / toutes les civs / tous les bâtiments. */
-  theme: string | null;
+  /** Thèmes retenus (l'un ou l'autre) ; vide = tous les thèmes. */
+  themes: string[];
+  /** null = toutes les civs / tous les bâtiments / tous les auteurs. */
   civilisation: string | null;
   building: string | null;
   authorUsername: string | null;
@@ -48,7 +49,7 @@ interface SoloSettings {
 const DEFAULT_SETTINGS: SoloSettings = {
   numberOfQuestions: QUICK_GAME_QUESTIONS,
   unlimitedTime: false,
-  theme: null,
+  themes: [],
   civilisation: null,
   building: null,
   authorUsername: null,
@@ -70,7 +71,14 @@ const hasSavedSettings = () => {
 const loadSettings = (): SoloSettings => {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    return raw ? { ...DEFAULT_SETTINGS, ...JSON.parse(raw) } : DEFAULT_SETTINGS;
+    if (!raw) return DEFAULT_SETTINGS;
+    const { theme, ...saved } = JSON.parse(raw);
+    const settings: SoloSettings = { ...DEFAULT_SETTINGS, ...saved };
+    // Réglages mémorisés avant le choix de plusieurs thèmes : un seul "theme".
+    if (!Array.isArray(saved.themes)) {
+      settings.themes = typeof theme === "string" ? [theme] : [];
+    }
+    return settings;
   } catch {
     return DEFAULT_SETTINGS;
   }
@@ -101,11 +109,18 @@ const Chip: React.FC<{
   </button>
 );
 
+const describeThemes = (themes: string[]) =>
+  themes.length === 0
+    ? "tous les thèmes"
+    : themes.length <= 2
+      ? themes.map(getThemeLabel).join(", ")
+      : `${themes.length} thèmes`;
+
 const describe = (s: SoloSettings) => {
   const parts = [
     `${s.numberOfQuestions} question${s.numberOfQuestions > 1 ? "s" : ""}`,
     s.unlimitedTime ? "temps illimité" : "15 s par question",
-    s.theme ? getThemeLabel(s.theme) : "tous les thèmes",
+    describeThemes(s.themes),
   ];
   if (s.civilisation) parts.push(getCivilisationLabel(s.civilisation));
   if (s.building) parts.push(BUILDING_LABELS[s.building] || s.building);
@@ -151,7 +166,16 @@ const SoloQuizStartPage: React.FC = () => {
     update({
       excludeTechTree: checked,
       // Thème choisi et thème exclu ne peuvent pas être le même.
-      theme: checked && settings.theme === TECH_TREE_THEME ? null : settings.theme,
+      themes: checked
+        ? settings.themes.filter((t) => t !== TECH_TREE_THEME)
+        : settings.themes,
+    });
+
+  const toggleTheme = (theme: string) =>
+    update({
+      themes: settings.themes.includes(theme)
+        ? settings.themes.filter((t) => t !== theme)
+        : [...settings.themes, theme],
     });
 
   const start = async (chosen: SoloSettings) => {
@@ -162,7 +186,7 @@ const SoloQuizStartPage: React.FC = () => {
       // exacte (ex. civilisation "NONE" = questions sans civilisation).
       const res = await axios.post(`${BACKEND_URL}/questions/quizz`, {
         numberOfQuestions: chosen.numberOfQuestions,
-        theme: chosen.theme ?? undefined,
+        themes: chosen.themes.length > 0 ? chosen.themes : undefined,
         civilisation: chosen.civilisation ?? undefined,
         building: chosen.building ?? undefined,
         authorUsername: chosen.authorUsername ?? undefined,
@@ -184,7 +208,7 @@ const SoloQuizStartPage: React.FC = () => {
   };
 
   const hasFilters =
-    settings.theme !== null ||
+    settings.themes.length > 0 ||
     settings.civilisation !== null ||
     settings.building !== null ||
     settings.authorUsername !== null ||
@@ -233,7 +257,7 @@ const SoloQuizStartPage: React.FC = () => {
                 ></i>
                 <h2 className={styles.modeTitle}>Quizz personnalisé</h2>
                 <p className={styles.modeText}>
-                  Choisis le nombre de questions, le temps, le thème, la
+                  Choisis le nombre de questions, le temps, les thèmes, la
                   civilisation, le bâtiment ou l'auteur.
                 </p>
                 {hasSaved && (
@@ -355,12 +379,13 @@ const SoloQuizStartPage: React.FC = () => {
               <fieldset className={styles.group}>
                 <legend className={styles.legend}>
                   <i className="bi bi-tags" aria-hidden="true"></i>
-                  Thème
+                  Thèmes
+                  <span className={styles.chipSmall}>(un ou plusieurs)</span>
                 </legend>
                 <div className={styles.chips}>
                   <Chip
-                    selected={settings.theme === null}
-                    onClick={() => update({ theme: null })}
+                    selected={settings.themes.length === 0}
+                    onClick={() => update({ themes: [] })}
                     icon="bi-shuffle"
                   >
                     Tous
@@ -371,8 +396,8 @@ const SoloQuizStartPage: React.FC = () => {
                   ).map((value) => (
                     <Chip
                       key={value}
-                      selected={settings.theme === value}
-                      onClick={() => update({ theme: value })}
+                      selected={settings.themes.includes(value)}
+                      onClick={() => toggleTheme(value)}
                       icon={THEME_ICONS[value]}
                     >
                       {getThemeLabel(value)}
@@ -489,7 +514,7 @@ const SoloQuizStartPage: React.FC = () => {
                     className={styles.reset}
                     onClick={() =>
                       update({
-                        theme: null,
+                        themes: [],
                         civilisation: null,
                         building: null,
                         authorUsername: null,

@@ -7,6 +7,7 @@ import type {
   DailyRiddleEntryRequest,
   DailyRiddleGuessResponse,
   DailyRiddleImportResult,
+  DailyRiddleRanking,
   DailyRiddleStats,
 } from "../types/dailyRiddle";
 
@@ -48,6 +49,12 @@ export const fetchDailyRiddleStats = async (
   const response = await axios.get(`${API_URL}/daily-riddle/stats`, {
     headers: buildAuthHeaders(jwt),
   });
+  return response.data;
+};
+
+/** Public. */
+export const fetchDailyRiddleRanking = async (): Promise<DailyRiddleRanking> => {
+  const response = await axios.get(`${API_URL}/daily-riddle/ranking`);
   return response.data;
 };
 

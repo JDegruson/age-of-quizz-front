@@ -75,3 +75,25 @@
   white-space: pre-line;
 }
 
+/* Titres d'events (ex. Maître de l'Avent), avec leur badge */
+.titles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  list-style: none;
+  margin: 10px 0 0;
+  padding: 0;
+}
+
+.eventTitle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 14px 4px 6px;
+  border-radius: 999px;
+  border: 1px solid rgba(224, 180, 76, 0.55);
+  background: rgba(224, 180, 76, 0.14);
+  color: #b8862b;
+  font-weight: 700;
+}
+

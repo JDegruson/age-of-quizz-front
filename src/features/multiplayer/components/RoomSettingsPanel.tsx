@@ -117,12 +117,22 @@ const RoomSettingsPanel: React.FC<RoomSettingsPanelProps> = ({
 }) => {
   const authors = useQuestionAuthors();
   const excludeTechTree = !!settings.excludedThemes?.includes(TECH_TREE_THEME);
+  const themes = settings.themes ?? [];
   const update = (patch: Partial<RoomSettings>) =>
     onChange({ ...settings, ...patch });
+  const toggleTheme = (theme: string) => {
+    const next = themes.includes(theme)
+      ? themes.filter((t) => t !== theme)
+      : [...themes, theme];
+    update({ themes: next.length > 0 ? next : null });
+  };
 
   if (!editable) {
     const filters = [
-      settings.theme && `Thème : ${getThemeLabel(settings.theme)}`,
+      themes.length > 0 &&
+        `Thème${themes.length > 1 ? "s" : ""} : ${themes
+          .map(getThemeLabel)
+          .join(", ")}`,
       settings.civilisation &&
         `Civilisation : ${getCivilisationLabel(settings.civilisation)}`,
       settings.building &&
@@ -185,25 +195,43 @@ const RoomSettingsPanel: React.FC<RoomSettingsPanelProps> = ({
       />
 
       <div className="mb-3">
-        <label htmlFor="room-theme" className="form-label">
-          Thème
-        </label>
-        <select
-          id="room-theme"
-          className="form-select"
-          value={settings.theme ?? ANY}
-          disabled={disabled}
-          onChange={(e) => update({ theme: e.target.value || null })}
+        <div className="form-label" id="room-themes-label">
+          Thèmes{" "}
+          <small style={{ color: "#9ca3af" }}>(un ou plusieurs)</small>
+        </div>
+        <div
+          className="d-flex gap-2 flex-wrap"
+          role="group"
+          aria-labelledby="room-themes-label"
         >
-          <option value={ANY}>Tous les thèmes</option>
+          <button
+            type="button"
+            className={`btn btn-sm ${
+              VARIANT_CLASS[themes.length === 0 ? "theme" : "outline-theme"]
+            }`}
+            aria-pressed={themes.length === 0}
+            disabled={disabled}
+            onClick={() => update({ themes: null })}
+          >
+            Tous
+          </button>
           {QUESTION_THEME_OPTIONS.filter(
             (value) => !(excludeTechTree && value === TECH_TREE_THEME),
           ).map((value) => (
-            <option key={value} value={value}>
+            <button
+              key={value}
+              type="button"
+              className={`btn btn-sm ${
+                VARIANT_CLASS[themes.includes(value) ? "theme" : "outline-theme"]
+              }`}
+              aria-pressed={themes.includes(value)}
+              disabled={disabled}
+              onClick={() => toggleTheme(value)}
+            >
               {getThemeLabel(value)}
-            </option>
+            </button>
           ))}
-        </select>
+        </div>
         <div className="form-check mt-2">
           <input
             id="room-exclude-tech-tree"
@@ -215,10 +243,9 @@ const RoomSettingsPanel: React.FC<RoomSettingsPanelProps> = ({
               update({
                 excludedThemes: e.target.checked ? [TECH_TREE_THEME] : null,
                 // Thème choisi et thème exclu ne peuvent pas être le même.
-                theme:
-                  e.target.checked && settings.theme === TECH_TREE_THEME
-                    ? null
-                    : settings.theme,
+                themes: e.target.checked
+                  ? themes.filter((t) => t !== TECH_TREE_THEME)
+                  : settings.themes,
               })
             }
           />

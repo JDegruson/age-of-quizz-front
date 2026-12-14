@@ -17,5 +17,9 @@ export interface Question {
   answers?: Answer[];
   explication?: string | null;
   createdAt?: string;
+  /** Any update, status changes included (database trigger). */
   modifiedAt?: string;
+  /** Last edit of the content: who and when (null if never edited). */
+  editedByUsername?: string | null;
+  editedAt?: string | null;
 }

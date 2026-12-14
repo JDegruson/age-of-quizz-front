@@ -26,6 +26,7 @@ import SoloQuizStartPage from "../features/quiz/SoloQuizStartPage";
 import DailyRiddlePage from "../features/daily-riddle/DailyRiddlePage";
 import DailyRiddleAdminPage from "../features/daily-riddle/DailyRiddleAdminPage";
 import AdventCalendarPage from "../features/advent/AdventCalendarPage";
+import AdventHallOfFamePage from "../features/advent/AdventHallOfFamePage";
 import PageMeta from "./PageMeta";
 
 const AppRoutes: React.FC = () => (
@@ -74,6 +75,7 @@ const AppRoutes: React.FC = () => (
       <Route path="/daily-riddle" element={<DailyRiddlePage />} />
       <Route path="/daily-riddle-admin" element={<DailyRiddleAdminPage />} />
       <Route path="/advent" element={<AdventCalendarPage />} />
+      <Route path="/advent/hall-of-fame" element={<AdventHallOfFamePage />} />
       <Route
         path="/create-room"
         element={<MultiplayerRoomPage key="create" mode="create" />}

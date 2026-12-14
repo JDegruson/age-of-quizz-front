@@ -2,21 +2,28 @@ import React, { useEffect, useState } from "react";
 import Logo from "../components/Logo";
 import LinkButton from "../components/ui/LinkButton";
 import { fetchAdventCalendar } from "../services/adventApi";
+import { useUser } from "../context/UserContext";
 import styles from "./Home.module.css";
 
-/** Bannière du calendrier de l'avent, seulement pendant l'event. */
+/**
+ * Bannière du calendrier de l'avent, seulement pendant l'event (ou pour un
+ * admin en mode test : le JWT est envoyé pour que le back le reconnaisse).
+ */
 const AdventBanner: React.FC = () => {
+  const { user, isUserLoading } = useUser();
+  const jwt = user?.jwt;
   const [active, setActive] = useState(false);
 
   useEffect(() => {
+    if (isUserLoading) return;
     let cancelled = false;
-    fetchAdventCalendar()
+    fetchAdventCalendar(jwt)
       .then((calendar) => !cancelled && setActive(calendar.active))
       .catch(() => undefined);
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [jwt, isUserLoading]);
 
   if (!active) return null;
 

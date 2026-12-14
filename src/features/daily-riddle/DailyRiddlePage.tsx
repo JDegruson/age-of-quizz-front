@@ -6,6 +6,7 @@ import Alert from "../../components/ui/Alert";
 import Spinner from "../../components/ui/Spinner";
 import { normalizeGuess, useDailyRiddle } from "./hooks/useDailyRiddle";
 import GuessAutocomplete from "./components/GuessAutocomplete";
+import DailyRiddleRanking from "./components/DailyRiddleRanking";
 import styles from "./DailyRiddle.module.css";
 
 const DailyRiddlePage: React.FC = () => {
@@ -237,6 +238,11 @@ const DailyRiddlePage: React.FC = () => {
             ))}
           </div>
         )}
+
+        <DailyRiddleRanking
+          refreshKey={`${riddle.date}-${status}`}
+          isLoggedIn={isLoggedIn}
+        />
 
         <div className="text-center mt-4">
           <Button

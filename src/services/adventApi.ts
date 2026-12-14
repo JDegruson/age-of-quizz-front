@@ -4,8 +4,10 @@ import { buildAuthHeaders, buildJsonHeaders } from "./http";
 import type {
   AdventCalendar,
   AdventDay,
+  AdventHallOfFameEntry,
   AdventLeaderboardEntry,
   AdventResult,
+  AdventTitle,
 } from "../types/advent";
 
 const ADVENT_URL = `${BACKEND_URL}/events/advent`;
@@ -26,6 +28,22 @@ export const fetchAdventLeaderboard = async (
   const response = await axios.get(`${ADVENT_URL}/leaderboard`, {
     headers: buildAuthHeaders(jwt),
   });
+  return response.data;
+};
+
+/** Public : les 24/24 de toutes les années. */
+export const fetchAdventHallOfFame = async (): Promise<
+  AdventHallOfFameEntry[]
+> => {
+  const response = await axios.get(`${ADVENT_URL}/hall-of-fame`);
+  return response.data;
+};
+
+/** Public : titres « Maître de l'Avent » d'un profil. */
+export const fetchAdventTitles = async (
+  userProfileId: number,
+): Promise<AdventTitle[]> => {
+  const response = await axios.get(`${ADVENT_URL}/titles/${userProfileId}`);
   return response.data;
 };
 

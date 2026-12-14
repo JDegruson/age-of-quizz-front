@@ -1478,6 +1478,78 @@ span.gridTile {
   color: #ff8a80;
 }
 
+/* ===== Récompense 24/24 : badge, titre et Hall of Fame ===== */
+
+.boardBadge {
+  margin-right: 6px;
+  vertical-align: -4px;
+}
+
+.master {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 14px;
+  padding: 6px 16px 6px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(224, 180, 76, 0.5);
+  background: rgba(224, 180, 76, 0.16);
+  color: var(--xmas-gold);
+  font-weight: 800;
+}
+
+.fameLink {
+  display: inline-block;
+  margin: 0 0 14px;
+  color: var(--xmas-gold);
+  font-weight: 700;
+}
+
+.fameLink:hover {
+  color: var(--xmas-snow);
+}
+
+.fameHeroBadge {
+  display: block;
+  margin: 0 auto 12px;
+  filter: drop-shadow(0 4px 12px rgba(0, 0, 0, 0.45));
+}
+
+.fameYears {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 560px;
+  margin: 0 auto;
+}
+
+.fameTitle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.fameList {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0;
+  padding-left: 1.6rem;
+  color: var(--xmas-snow);
+}
+
+.fameList a {
+  color: inherit;
+  font-weight: 700;
+}
+
+.fameEmpty {
+  position: relative;
+  text-align: center;
+  color: #a9b6cc;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .flake,
   .bulb,

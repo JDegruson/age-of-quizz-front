@@ -6,6 +6,7 @@ import LinkButton from "../../components/ui/LinkButton";
 import AdventDoor from "./components/AdventDoor";
 import AdventDayModal from "./components/AdventDayModal";
 import AdventLeaderboard from "./components/AdventLeaderboard";
+import AdventBadge from "./components/AdventBadge";
 import Snowfall from "./components/Snowfall";
 import { adventErrorMessage, useAdventCalendar } from "./hooks/useAdventCalendar";
 import { resetAdventPreview } from "../../services/adventApi";
@@ -80,9 +81,14 @@ const AdventCalendarPage: React.FC = () => {
               ? `Patience ! La première case s'ouvre le ${dateLabel(calendar.startDate)}.`
               : "Le calendrier est refermé pour cette année. Merci d'avoir joué, à l'année prochaine !"}
           </p>
-          <LinkButton to="/" className="rounded-pill">
-            Retour à l'accueil
-          </LinkButton>
+          <div className="d-flex flex-wrap gap-2 justify-content-center">
+            <LinkButton to="/" className="rounded-pill">
+              Retour à l'accueil
+            </LinkButton>
+            <LinkButton to="/advent/hall-of-fame" className="rounded-pill">
+              Hall of Fame
+            </LinkButton>
+          </div>
         </div>
       </div>
     );
@@ -95,6 +101,7 @@ const AdventCalendarPage: React.FC = () => {
       (Date.parse(calendar.today) - Date.parse(calendar.startDate)) / 86400000,
     ) + 1;
   const isLoggedIn = !!jwt;
+  const eventYear = Number(calendar.startDate.slice(0, 4));
 
   const handleOpen = (day: number) => {
     if (!isLoggedIn) {
@@ -132,6 +139,18 @@ const AdventCalendarPage: React.FC = () => {
           <i className="bi bi-heart-fill me-1" aria-hidden="true"></i>
           Questions préparées avec l'aide de <strong>Drasah</strong>. Merci !
         </p>
+        <Link to="/advent/hall-of-fame" className={styles.fameLink}>
+          <i className="bi bi-award-fill me-1" aria-hidden="true"></i>
+          Hall of Fame des Maîtres de l'Avent (24/24)
+        </Link>
+        {isLoggedIn && calendar.score === calendar.totalDays && (
+          <div>
+            <p className={styles.master}>
+              <AdventBadge year={eventYear} size={36} />
+              Bravo, tu es Maître de l'Avent {eventYear} !
+            </p>
+          </div>
+        )}
         {calendar.preview && (
           <div className={styles.preview} role="note">
             <p className="mb-2">
@@ -208,6 +227,7 @@ const AdventCalendarPage: React.FC = () => {
         <AdventLeaderboard
           entries={leaderboard}
           totalDays={calendar.totalDays}
+          year={eventYear}
         />
       </div>
 

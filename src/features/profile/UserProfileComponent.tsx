@@ -5,6 +5,9 @@ import { useUser } from "../../context/UserContext";
 import { fetchUserProfile } from "../../services/userProfileApi";
 import ProfileAvatar from "./ProfileAvatar";
 import ProfileStats from "./ProfileStats";
+import AdventBadge from "../advent/components/AdventBadge";
+import { fetchAdventTitles } from "../../services/adventApi";
+import type { AdventTitle } from "../../types/advent";
 
 interface UserProfileProps {
   userProfileId: number;
@@ -16,6 +19,7 @@ const UserProfileComponent: React.FC<UserProfileProps> = ({
   const [userProfile, setUserProfile] = useState<UserProfile | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [error, setError] = useState<string | null>(null);
+  const [titles, setTitles] = useState<AdventTitle[]>([]);
   const { user } = useUser();
 
   useEffect(() => {
@@ -36,6 +40,20 @@ const UserProfileComponent: React.FC<UserProfileProps> = ({
       cancelled = true;
     };
   }, [userProfileId, user?.jwt]);
+
+  useEffect(() => {
+    let cancelled = false;
+    setTitles([]);
+    fetchAdventTitles(userProfileId)
+      .then((data) => {
+        if (!cancelled) setTitles(data);
+      })
+      // Facultatif : le profil s'affiche sans les titres
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
+  }, [userProfileId]);
 
   if (loading)
     return <p className="text-center bg-theme p-2 rounded">Chargement...</p>;
@@ -60,6 +78,16 @@ const UserProfileComponent: React.FC<UserProfileProps> = ({
               <i className="bi bi-discord me-1" aria-hidden="true"></i>
               {userProfile.pseudoDiscord}
             </div>
+          )}
+          {titles.length > 0 && (
+            <ul className={styles.titles}>
+              {titles.map((t) => (
+                <li key={t.year} className={styles.eventTitle}>
+                  <AdventBadge year={t.year} size={30} />
+                  {t.title}
+                </li>
+              ))}
+            </ul>
           )}
           {userProfile.bio && <p className={styles.bio}>{userProfile.bio}</p>}
         </div>

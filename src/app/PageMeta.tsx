@@ -14,6 +14,7 @@ const TITLES: [RegExp, string][] = [
   [/^\/daily-riddle$/, "Énigme du jour Age of Empires 2"],
   [/^\/daily-riddle-admin$/, "Admin des énigmes"],
   [/^\/advent$/, "Calendrier de l'avent"],
+  [/^\/advent\/hall-of-fame$/, "Hall of Fame de l'avent"],
   [/^\/leaderboard$/, "Classement des joueurs"],
   [/^\/profile(\/\d+)?$/, "Profil joueur"],
   [/^\/become-author$/, "Devenir auteur"],
